@@ -8,6 +8,39 @@ It is the same HCG Mail as the desktop app. The mail engine (IMAP/SMTP, Microsof
 validation) and all view models are **referenced** from [`../Desktop/src/`](../Desktop/src/);
 nothing is copied. [`../docs/packaging/ios-executable.md`](../docs/packaging/ios-executable.md) only describes direct installation of this same app.
 
+## Quick start on your Mac (build and sign it yourself)
+
+1. **Tools:** Xcode 27.2 (selected, licence accepted), .NET 10 SDK, then from this folder:
+   `scripts/install-workload.sh && scripts/doctor.sh`.
+2. **Simulator, no Apple account needed:** open `HCGMail.xcodeproj` in Xcode and run the scheme
+   **HCG Mail Simulator**, or run `scripts/run-simulator.sh`.
+   - The Xcode project only drives the .NET build.
+   - It makes simulator and **unsigned** device builds.
+   - Signed device builds come from the commands below, not from Xcode's Run or Archive.
+3. **Your signing, kept out of git.** You need:
+   - an *Apple Development* certificate in your login keychain (Xcode › Settings › Accounts › Manage Certificates);
+   - a development provisioning profile for `com.hakmicapitalgroup.hcgmail` that includes your iPhone.
+
+   If you have no profile, DEVICE_INSTALL.md §3 lets Xcode create one in two minutes. Then:
+   ```bash
+   cp signing.local.example.props signing.local.props     # git-ignored; enter your identity and profile names
+   security find-identity -v -p codesigning               # the exact "Apple Development: …" name
+   ```
+4. **Install on a connected iPhone** (Developer Mode on, Mac trusted):
+   - `scripts/install-device.sh`, which builds Release, checks the signature, installs and launches;
+   - or build the archive and IPA at fixed paths:
+     ```bash
+     dotnet publish src/HCG.Mail.iOS/HCG.Mail.iOS.csproj -c Release -f net10.0-ios -r ios-arm64 \
+       -p:ArchiveOnBuild=true -p:ArchiveDir="$PWD/../../artifacts/ios/archive/HCGMail.iOS.xcarchive" \
+       -p:BuildIpa=true -p:IpaPackagePath="$PWD/../../artifacts/ios/ipa/HCGMail.iOS.ipa"
+     ```
+     Install the IPA with Xcode › Devices, `xcrun devicectl device install app`, or HCG Impactor
+     (`--impactor check <ipa> --device usb`, then `--impactor install <ipa> --device usb --launch`, without `--sign`).
+5. **Test it:** [PHYSICAL_DEVICE_QUALIFICATION.md](PHYSICAL_DEVICE_QUALIFICATION.md), steps P1–P14.
+
+Certificates, private keys, provisioning profiles, `.ipa`/`.xcarchive` files and `signing.local.props` are all
+git-ignored. Nothing in this repository uploads to TestFlight or the App Store.
+
 ## Status
 
 | | State |
@@ -18,7 +51,7 @@ nothing is copied. [`../docs/packaging/ios-executable.md`](../docs/packaging/ios
 | **Tested (headless)** | 44 tests render the real mobile views at iPhone, iPhone SE and iPad sizes (preview mailbox, no network): layouts, rotation, split view, text size (100/130/150 %), safe area, keyboard, nothing clipped on iPhone SE, 44-point touch targets, VoiceOver names on icon buttons, navigation, compose/send/draft, reply/forward, message actions, attachments → share sheet, link confirmation, account setup, Microsoft "pending" state, settings, suspend/resume, all 13 rendering fixtures at iPhone width |
 | **Tested against a real mail server** | **Yes, on a local test server** (Dovecot IMAP + Postfix SMTP over TLS with a CRL-checked certificate, disposable test mailboxes `ola@`/`kari@hcgmail.test`; delivery is local only). With production services and the mobile UI: add an account through the setup sheet and its connection test → connect → folders and inbox → open an HTML message (scripts and tracker removed, remote content blocked) → compose and send → refresh shows it in Inbox and Sent → **relaunch** reconnects with the stored password → remove the account: confirmation, account, stored password and history gone, mail on the server untouched → relaunch shows the welcome screen. A second test cuts the connection mid-session: the list stays readable with an offline notice and Retry, then recovers. Log files are checked to contain neither the password nor the address. Run on Linux (headless UI) — **not yet on a simulator or a device, and not against a public provider (e.g. Domene.no)**. |
 | **Simulator-tested** | **Yes, automatically, in CI** (iPhone 18 Pro simulator, iOS 27.2): the app installs and starts; the self-test passed — Keychain save/replace/read/delete, app data directory, settings and account list saved and reloaded as JSON, sanitizer, Microsoft configuration (reported as not set up), TLS revocation fallback, **scene life cycle** (one window scene, Avalonia's view controller, main view shown) and **safe area applied once** (Dynamic Island 62 pt and home indicator 34 pt, the shell filling the screen). Preview-mode screenshots on the iPhone 18 Pro and an iPad, and App Store screenshots on the iPhone 18 Pro Max (1320×2868). **Not yet used interactively by a person.** |
-| **Device-tested** | **No.** Needs HCG's Apple Developer account, a signing certificate and a provisioning profile. |
+| **Device-tested** | **Pending**, run by the owner on their own iPhone ([PHYSICAL_DEVICE_QUALIFICATION.md](PHYSICAL_DEVICE_QUALIFICATION.md)). The signed device archive and IPA path is verified in CI with ad-hoc signing (iOS workflow › *Compile for devices*). |
 | **Microsoft sign-in** | **Pending.** The code is in place; builds without a client ID show Microsoft sign-in as "not set up" (no fake login). Needs the Entra app registration to include an iOS redirect URI (below). |
 | **App Store** | Not submitted. Nothing is uploaded automatically. |
 

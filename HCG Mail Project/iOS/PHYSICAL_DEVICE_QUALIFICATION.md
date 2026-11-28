@@ -1,6 +1,6 @@
 # HCG Mail on a physical iPhone — qualification procedure
 
-**Status: not run yet.** No HCG Mail build has been installed on a physical iPhone and recorded here. Mark a step
+**Status: pending — to be run by the owner on their own iPhone.** No HCG Mail build has been installed on a physical iPhone and recorded here. Mark a step
 passed only after doing it on the device. Feature work on iOS is frozen until this passes. Fixes for failures found
 here are the only iOS changes.
 
@@ -100,7 +100,7 @@ Record the SHA-256.
   M="/Applications/HCG Executable Maker.app/Contents/MacOS/HCGExecutableMaker"
   "$M" --impactor devices                      # this iPhone: USB · Paired · Developer Mode on · install yes
   "$M" --impactor profiles --ipa "$A/ipa/HCGMail.iOS.ipa"
-  "$M" --impactor plan "$A/ipa/HCGMail.iOS.ipa" --device usb --report ~/Desktop/impactor-reports
+  "$M" --impactor check "$A/ipa/HCGMail.iOS.ipa" --device usb        # pre-installation validation, changes nothing
   "$M" --impactor install "$A/ipa/HCGMail.iOS.ipa" --device usb --launch --report ~/Desktop/impactor-reports
   ```
   In the app this is HCG Impactor › drop the IPA › Device Manager (tick the iPhone) › Deployment Queue › **Check**,
