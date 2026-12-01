@@ -44,10 +44,34 @@ Known limit: the glow in the source is photographed light. On white at large siz
 lowest, blue-lit faces of the letters cannot be separated from that light by colour. At the app's sizes it reads cleanly
 in both themes. A perfect light-background version needs the layered or vector original of the logo.
 
-The "HCG MAIL" wordmark is live text with a brushed-metal gradient (`Hcg.Brush.Metal`), shown once per window (the
-sidebar's brand mark), and the brand mark scales down as a whole when its column is narrow, so it is never clipped.
+## HCG Mail wordmark — supplied ✅
+
+The complete official HCG Mail wordmark ("HCG" and "MAIL" in angular chrome lettering with cyan light) was supplied by
+the founder on 2026-12-01 as a transparent WebP. It is used as one image, never redrawn, recoloured or re-proportioned.
+
+| File | Purpose |
+|---|---|
+| `assets/branding/hcg-mail-wordmark-source.webp` | Original artwork as supplied (2000 × 667, RGBA: letters nearly opaque, the light as partial transparency) |
+| `assets/branding/hcg-mail-wordmark.png` | Master: the source cropped to its visible extent plus 12 px (1898 × 489, ratio 3.88); pixels and transparency unchanged |
+| `src/HCG.Mail.App/Assets/Branding/hcg-mail-wordmark.png` | In-app copy, 960 × 247: the master scaled uniformly, about 4.6 × its 208 px sidebar width |
+| `assets/branding/make-wordmark.py` | Makes both from the source and checks the ratio (Pillow, numpy) |
+
+Where it is used (desktop):
+* **Sidebar brand mark** (`Views/BrandMark.axaml`): the wordmark, and under it, smaller, "a Hakmi Capital Group Product"
+  in the brand typeface, starting under the H. The pair scales down as a whole when the sidebar is narrow, so it is
+  never clipped. Accessible name and tooltip of the image: "HCG Mail". It is the only wordmark in the window.
+* **Title bar** (`Views/MainWindow.axaml`): the application icon (16–18 px) and the product name "HCG Mail" as live
+  text, centred, so it keeps clear of the system caption text and the macOS traffic lights (left) and the caption
+  buttons (right). Not hit-testable: the whole bar still drags the window. `Window.Title` is "HCG Mail".
+* **Settings › About** shows the same brand mark. The welcome card keeps the HCG logo.
+
+Everything brand-related is defined once: names, endorsement, accessible text and asset paths in
+`src/HCG.Mail.App/Brand.cs`; the brand typeface in the `Hcg.Font.Brand` resource
+(`src/HCG.Mail.Presentation/Themes/Palette.axaml`). Inter is used until HCG's licensed custom font is added there.
 
 | Still wanted (optional) | Format | Notes |
 |---|---|---|
 | Layered or vector original of the HCG logo | AI, SVG, PSD or PDF with separate layers | a perfect light-background version (glow as its own layer) |
+| Vector original of the HCG Mail wordmark | SVG or PDF | crisp at any size; the raster master is sharp up to about 4 × the sidebar size |
+| HCG's licensed brand font | OTF/TTF with its licence | replaces Inter in `Hcg.Font.Brand` |
 | macOS icon | `.icns` from a 1024 px master | `.app` bundle — `assets/icons/hcg-mail-1024.png` can be used |
