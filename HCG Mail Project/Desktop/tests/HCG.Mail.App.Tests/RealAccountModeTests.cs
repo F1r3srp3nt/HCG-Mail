@@ -203,6 +203,31 @@ public class RealAccountModeTests
     }
 
     [AvaloniaFact]
+    public void Official_wordmark_asset_is_embedded_with_its_proportions_and_transparency()
+    {
+        var uri = new Uri(HCG.Mail.App.Brand.WordmarkUri);
+        Assert.True(AssetLoader.Exists(uri));
+        var bitmap = HCG.Mail.App.Brand.Wordmark;
+        var ratio = bitmap.PixelSize.Width / (double)bitmap.PixelSize.Height;
+        Assert.InRange(ratio, HCG.Mail.App.Brand.WordmarkAspectRatio - 0.01, HCG.Mail.App.Brand.WordmarkAspectRatio + 0.01);
+        Assert.InRange(ratio, 3.87, 3.89);               // master 1898 × 489, cropped from the supplied 2000 × 667 (make-wordmark.py)
+        Assert.True(bitmap.PixelSize.Width >= 4 * 208);  // ≥ 4× the 208 px display width in the sidebar
+        // Transparency is kept: the corner is fully transparent, the letters along the middle row are (nearly) opaque.
+        var row = bitmap.PixelSize.Width;
+        var pixels = new byte[row * 4];
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            bitmap.CopyPixels(new Avalonia.PixelRect(0, 0, row, 1), handle.AddrOfPinnedObject(), pixels.Length, row * 4);
+            Assert.Equal(0, pixels[3]);
+            bitmap.CopyPixels(new Avalonia.PixelRect(0, bitmap.PixelSize.Height / 2, row, 1), handle.AddrOfPinnedObject(), pixels.Length, row * 4);
+            Assert.Contains(Enumerable.Range(0, row).Select(x => pixels[x * 4 + 3]), alpha => alpha > 230);
+        }
+        finally { handle.Free(); }
+        Assert.True(AssetLoader.Exists(new Uri(HCG.Mail.App.Brand.AppIconUri)));
+    }
+
+    [AvaloniaFact]
     public void Official_logo_asset_is_embedded_with_original_proportions()
     {
         var uri = new Uri("avares://HCGMail/Assets/Branding/hcg-logo.png");

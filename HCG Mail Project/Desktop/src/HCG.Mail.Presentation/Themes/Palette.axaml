@@ -171,4 +171,7 @@
   <CornerRadius x:Key="Hcg.Radius.Medium">9</CornerRadius>
   <CornerRadius x:Key="Hcg.Radius.Large">14</CornerRadius>
   <FontFamily x:Key="Hcg.Font">avares://Avalonia.Fonts.Inter/Assets#Inter</FontFamily>
+  <!-- Brand typeface: the title-bar product name and the endorsement under the wordmark. Inter until HCG's licensed
+       custom font is added; replace it here (and add the font files as AvaloniaResource), no view changes needed. -->
+  <FontFamily x:Key="Hcg.Font.Brand">avares://Avalonia.Fonts.Inter/Assets#Inter</FontFamily>
 </ResourceDictionary>

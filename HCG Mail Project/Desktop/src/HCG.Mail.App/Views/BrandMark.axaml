@@ -1,25 +1,21 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:HCG.Mail.App"
              x:Class="HCG.Mail.App.Views.BrandMark">
-  <!-- The one HCG Mail wordmark of the main window. It scales down as a whole (never up) when its column is narrower than
-       its natural size, so the logo and the two lines of text keep their proportions and are never clipped, at any
-       sidebar width, display scaling or font fallback. -->
+  <!-- The one HCG Mail wordmark of the main window: the official wordmark artwork (Brand.Wordmark, with its own
+       transparency) and, smaller, the endorsement line. It scales down as a whole (never up) when its column is narrower
+       than its natural size, so it keeps its proportions and is never clipped at any sidebar width or display scaling.
+       The lettering is an image: its accessible name and tooltip are "HCG Mail". -->
   <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-    <StackPanel Orientation="Horizontal" Spacing="10">
-      <!-- Official HCG logo (assets/branding/hcg-logo-source.png): transparent master with opaque letters and the blue light
-           as transparency (assets/branding/make-transparent-logo.py), at ~6× display size for sharp high-DPI rendering. No
-           backing plate in any theme. -->
-      <Border Background="{DynamicResource Hcg.Brush.LogoBacking}" CornerRadius="7" Padding="{DynamicResource Hcg.LogoPadding}"
-              VerticalAlignment="Center">
-        <Image Source="/Assets/Branding/hcg-logo.png" Height="{DynamicResource Hcg.LogoHeight}" Stretch="Uniform"
-               RenderOptions.BitmapInterpolationMode="HighQuality"
-               ToolTip.Tip="Hakmi Capital Group" />
-      </Border>
-      <StackPanel VerticalAlignment="Center" Spacing="2">
-        <TextBlock Classes="wordmark" Text="HCG MAIL" FontSize="16" />
-        <TextBlock Text="HAKMI CAPITAL GROUP" FontSize="8.5" LetterSpacing="1.4" FontWeight="SemiBold"
-                   Foreground="{DynamicResource Hcg.Text.Tertiary}" />
-      </StackPanel>
+    <StackPanel x:Name="Mark" Width="208" Spacing="2">
+      <Image x:Name="Wordmark" Source="{x:Static app:Brand.Wordmark}" Width="208" Stretch="Uniform"
+             HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="HighQuality"
+             AutomationProperties.Name="{x:Static app:Brand.WordmarkText}"
+             ToolTip.Tip="{x:Static app:Brand.WordmarkText}" />
+      <!-- Left margin = Brand.WordmarkLetterInset × 208: the endorsement starts under the H, not under the glow. -->
+      <TextBlock x:Name="Endorsement" Text="{x:Static app:Brand.Endorsement}" Margin="8,0,0,0"
+                 FontFamily="{StaticResource Hcg.Font.Brand}" FontSize="10.5" LetterSpacing="0.4"
+                 Foreground="{DynamicResource Hcg.Text.Tertiary}" />
     </StackPanel>
   </Viewbox>
 </UserControl>

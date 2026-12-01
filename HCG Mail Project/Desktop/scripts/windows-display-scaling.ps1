@@ -8,7 +8,7 @@
      checks that the window has rendered content and closes HCG Mail through its window.
   3. Restores the original scaling and resolution.
   A scaling this display cannot offer is reported as "not available on this display", never as passed.
-  Writes display-scaling.json and window-<scale>.png to -Out.
+  Writes display-scaling.json, window-<scale>.png and window-<scale>-narrow.png (the window at its minimum width) to -Out.
   Usage: windows-display-scaling.ps1 -Exe <HCGMail.exe> -Out <folder> [-Theme HcgFuture|HcgClassic]
 #>
 param(
@@ -123,6 +123,7 @@ public static class HcgDisplay
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 }
 '@
@@ -153,7 +154,7 @@ $available = [HcgDisplay]::Get()
 Write-Host "Display: $originalRes → $res; scaling recommended $($available[0]) %, current $($available[1]) %, largest offered $($available[2]) %"
 
 foreach ($scale in 100, 125, 150, 175, 200) {
-  $entry = [ordered]@{ scale = $scale; available = $false; applied = $null; windowDpi = $null; windowScale = $null; window = $null; rendered = $false; closed = $false; screenshot = $null }
+  $entry = [ordered]@{ scale = $scale; available = $false; applied = $null; windowDpi = $null; windowScale = $null; window = $null; rendered = $false; closed = $false; screenshot = $null; narrowWindow = $null; narrowRendered = $false; narrowScreenshot = $null }
   if (-not [HcgDisplay]::Set($scale)) {
     Write-Host "  $scale %: not available on this display ($res)"
     $results += [pscustomobject]$entry; continue
@@ -175,11 +176,19 @@ foreach ($scale in 100, 125, 150, 175, 200) {
     $shot = Join-Path $Out "window-$scale.png"
     $cap = WindowShot $p.MainWindowHandle $shot
     $entry.window = $cap.size; $entry.rendered = $cap.content; $entry.screenshot = (Split-Path $shot -Leaf)
+    # The same window at its minimum width (MinWidth 1040 × this scaling; HCG Mail enforces the minimum itself), to check
+    # the title bar and the sidebar brand in a narrow window. SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE.
+    $narrowW = [int][math]::Ceiling(1040 * $entry.windowDpi / 96); $narrowH = [int][math]::Ceiling(700 * $entry.windowDpi / 96)
+    $null = [HcgDisplay]::SetWindowPos($p.MainWindowHandle, [IntPtr]::Zero, 0, 0, $narrowW, $narrowH, 0x0016)
+    Start-Sleep -Seconds 3
+    $narrowShot = Join-Path $Out "window-$scale-narrow.png"
+    $narrow = WindowShot $p.MainWindowHandle $narrowShot
+    $entry.narrowWindow = $narrow.size; $entry.narrowRendered = $narrow.content; $entry.narrowScreenshot = (Split-Path $narrowShot -Leaf)
     $null = $p.CloseMainWindow()
     $entry.closed = $p.WaitForExit(20000)
   }
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
-  Write-Host ("  {0} %: applied {1} %, HCG Mail window at {2} DPI ({3} %), {4}, rendered {5}, closed {6}" -f $scale, $entry.applied, $entry.windowDpi, $entry.windowScale, $entry.window, $entry.rendered, $entry.closed)
+  Write-Host ("  {0} %: applied {1} %, HCG Mail window at {2} DPI ({3} %), {4}, rendered {5}; narrow {6}, rendered {7}; closed {8}" -f $scale, $entry.applied, $entry.windowDpi, $entry.windowScale, $entry.window, $entry.rendered, $entry.narrowWindow, $entry.narrowRendered, $entry.closed)
   $results += [pscustomobject]$entry
 }
 Remove-Item Env:\HCG_MAIL_DATA_DIR -ErrorAction SilentlyContinue
@@ -194,7 +203,7 @@ $os = Get-CimInstance Win32_OperatingSystem
 
 # Every offered scaling must be applied to HCG Mail's window, render and close; none offered beyond 100 % is a failure too.
 $offered = @($results | Where-Object available)
-$bad = @($offered | Where-Object { -not ($_.rendered -and $_.closed -and $_.windowScale -eq $_.scale) })
+$bad = @($offered | Where-Object { -not ($_.rendered -and $_.narrowRendered -and $_.closed -and $_.windowScale -eq $_.scale) })
 if ($offered.Count -lt 2) { Write-Host "Only $($offered.Count) scaling(s) offered by this display: not enough to test scaling"; exit 1 }
 if ($bad.Count -gt 0) { Write-Host "FAILED at: $(($bad | ForEach-Object { "$($_.scale) %" }) -join ', ')"; exit 1 }
 Write-Host "Display scaling: HCG Mail rendered and closed at $(($offered | ForEach-Object { "$($_.scale) %" }) -join ', ')"
