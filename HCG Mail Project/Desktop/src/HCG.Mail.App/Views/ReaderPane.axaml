@@ -3,6 +3,7 @@
              xmlns:vm="using:HCG.Mail.App.ViewModels"
              xmlns:views="using:HCG.Mail.App.Views"
              xmlns:controls="using:HCG.Mail.App.Controls"
+             xmlns:app="using:HCG.Mail.App"
              x:Class="HCG.Mail.App.Views.ReaderPane"
              x:DataType="vm:MainWindowViewModel">
   <UserControl.Styles>
@@ -26,11 +27,19 @@
       <ScrollViewer x:Name="WelcomeScroller" IsVisible="{Binding ShowWelcome}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <Border Classes="card" MaxWidth="520" Padding="34,30" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
         <StackPanel Spacing="14">
-          <!-- The HCG logo alone: the HCG Mail wordmark is shown once, in the sidebar. -->
-          <Image x:Name="WelcomeLogo" Source="/Assets/Branding/hcg-logo.png" Height="46" Stretch="Uniform" HorizontalAlignment="Left"
-                 RenderOptions.BitmapInterpolationMode="HighQuality" ToolTip.Tip="Hakmi Capital Group" />
-          <Rectangle Height="1" Fill="{DynamicResource Hcg.Brush.AccentLine}" Margin="0,6" />
-          <TextBlock Classes="h1" Text="Welcome to HCG Mail" />
+          <!-- Heading: "Welcome to" and the official HCG Mail wordmark (the sidebar's asset, Brand.Wordmark), so "HCG Mail"
+               is not written twice. Screen readers get one heading, "Welcome to HCG Mail"; its two parts are hidden from
+               them. In a narrow reader pane the wordmark wraps below the text instead of shrinking. -->
+          <WrapPanel x:Name="WelcomeHeading" Orientation="Horizontal" ItemSpacing="10" LineSpacing="4"
+                     AutomationProperties.Name="{x:Static app:Brand.WelcomeHeading}"
+                     AutomationProperties.HeadingLevel="1" AutomationProperties.AccessibilityView="Content">
+            <TextBlock x:Name="WelcomePrefix" Classes="h1" Text="{x:Static app:Brand.WelcomePrefix}" VerticalAlignment="Center"
+                       AutomationProperties.AccessibilityView="Raw" />
+            <Image x:Name="WelcomeWordmark" Source="{x:Static app:Brand.Wordmark}" Height="38" Stretch="Uniform"
+                   VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"
+                   ToolTip.Tip="{x:Static app:Brand.WordmarkText}" AutomationProperties.AccessibilityView="Raw" />
+          </WrapPanel>
+          <Rectangle Height="1" Fill="{DynamicResource Hcg.Brush.AccentLine}" Margin="0,2,0,4" />
           <TextBlock x:Name="WelcomeText" Classes="muted" TextWrapping="Wrap" LineHeight="20" Text="{Binding WelcomeText}" />
           <!-- A grid, not a horizontal StackPanel: the caption must wrap within the card instead of being cut off. -->
           <Grid ColumnDefinitions="Auto,*" Margin="0,4,0,0">

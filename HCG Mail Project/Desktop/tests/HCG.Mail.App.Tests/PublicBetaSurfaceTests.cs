@@ -129,11 +129,16 @@ public sealed class PublicBetaSurfaceTests
     /// </summary>
     private static void AssertOneWordmark(Window window)
     {
+        // The sidebar brand mark; and, only while the welcome card is shown, its heading ("Welcome to" + wordmark).
         var images = window.GetVisualDescendants().OfType<Image>()
             .Where(i => i.IsEffectivelyVisible && ReferenceEquals(i.Source, HCG.Mail.App.Brand.Wordmark)).ToList();
-        var wordmark = Assert.Single(images);
-        Assert.True(wordmark.FindAncestorOfType<BrandMark>() is not null, "the wordmark is the sidebar brand mark");
+        var wordmark = Assert.Single(images, i => i.FindAncestorOfType<BrandMark>() is not null);
+        Assert.All(images.Where(i => i != wordmark), i => Assert.Equal("WelcomeWordmark", i.Name));
         Assert.Equal("HCG Mail", Avalonia.Automation.AutomationProperties.GetName(wordmark));
+        // The generic HCG logo is not shown in the main window any more.
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Image>(),
+            i => i.IsEffectivelyVisible && i.Source is Avalonia.Media.Imaging.Bitmap b && !ReferenceEquals(b, HCG.Mail.App.Brand.Wordmark)
+                 && !ReferenceEquals(b, HCG.Mail.App.Brand.AppIcon) && b.PixelSize.Width == 562 && b.PixelSize.Height == 240);
         // No second wordmark as text (the title bar's "HCG Mail" is the window title, not a wordmark).
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "HCG MAIL");
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible && t.Text == "HAKMI CAPITAL GROUP");

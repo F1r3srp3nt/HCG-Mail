@@ -63,7 +63,10 @@ Where it is used (desktop):
 * **Title bar** (`Views/MainWindow.axaml`): the application icon (16–18 px) and the product name "HCG Mail" as live
   text, centred, so it keeps clear of the system caption text and the macOS traffic lights (left) and the caption
   buttons (right). Not hit-testable: the whole bar still drags the window. `Window.Title` is "HCG Mail".
-* **Settings › About** shows the same brand mark. The welcome card keeps the HCG logo.
+* **Welcome card** (`Views/ReaderPane.axaml`, a new user without an account): the heading "Welcome to" followed by the
+  same wordmark image (38 px high, never squeezed; in a narrow reader pane it wraps below the text). Screen readers get
+  one heading, "Welcome to HCG Mail". The generic HCG logo is no longer shown in the main window.
+* **Settings › About** shows the same brand mark.
 
 Everything brand-related is defined once: names, endorsement, accessible text and asset paths in
 `src/HCG.Mail.App/Brand.cs`; the brand typeface in the `Hcg.Font.Brand` resource

@@ -20,6 +20,12 @@ public static class Brand
     /// <summary>What the wordmark image says, for screen readers and tooltips (the lettering is an image).</summary>
     public const string WordmarkText = ProductName;
 
+    /// <summary>The welcome card's heading text before the wordmark.</summary>
+    public const string WelcomePrefix = "Welcome to";
+
+    /// <summary>The welcome card's heading as read by screen readers: the text and the wordmark together.</summary>
+    public const string WelcomeHeading = WelcomePrefix + " " + ProductName;
+
     /// <summary>
     /// Where the wordmark's letters start, as a fraction of the image width (the rest is transparent glow margin).
     /// Measured by assets/branding/make-wordmark.py; text placed under the wordmark lines up with the letters.
