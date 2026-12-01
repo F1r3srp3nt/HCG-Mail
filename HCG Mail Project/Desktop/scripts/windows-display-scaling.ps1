@@ -124,6 +124,9 @@ public static class HcgDisplay
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+    [DllImport("user32.dll")] public static extern IntPtr GetThreadDpiAwarenessContext();
+    [DllImport("user32.dll")] public static extern int GetAwarenessFromDpiAwarenessContext(IntPtr value);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 }
 '@
@@ -131,6 +134,13 @@ public static class HcgDisplay
 # The app's own window, rendered by Windows even when something else covers the screen (PW_RENDERFULLCONTENT), as in
 # windows-runtime-check.ps1. Returns "WxH" and whether the window has rendered content (not one flat colour).
 Add-Type -AssemblyName System.Drawing
+# This script must see HCG Mail's window in physical pixels. A DPI-unaware PowerShell gets every window rectangle
+# scaled down by the display scaling (at 150 %: 1297 px for a 1946 px window), so the captures above 100 % showed only
+# the left part of the window and SetWindowPos resized it in the wrong units. Per-monitor aware v2 = -4.
+$null = [HcgDisplay]::SetProcessDpiAwarenessContext([IntPtr](-4))
+$dpiAwareness = [HcgDisplay]::GetAwarenessFromDpiAwarenessContext([HcgDisplay]::GetThreadDpiAwarenessContext())
+Write-Host "DPI awareness of this script: $dpiAwareness (2 = per-monitor; required for full-window captures)"
+if ($dpiAwareness -ne 2) { Write-Host "This script is not per-monitor DPI aware: window captures above 100 % would be cropped"; exit 1 }
 function WindowShot([System.IntPtr] $hwnd, [string] $path) {
   $r = New-Object HcgDisplay+RECT
   if (-not [HcgDisplay]::GetWindowRect($hwnd, [ref]$r)) { return @{ size = '0x0'; content = $false } }
