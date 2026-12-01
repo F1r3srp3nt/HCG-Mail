@@ -14,7 +14,8 @@
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="38"
         chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton">
-  <!-- The window shows exactly one HCG Mail wordmark: the brand mark at the top of the sidebar. The title bar shows the
+  <!-- The HCG Mail wordmark appears in the sidebar brand mark and, for a new user, in the welcome card's heading
+       ("Welcome to" + wordmark); nowhere is "HCG Mail" written next to it a second time. The title bar shows the
        small app icon and the plain product name "HCG Mail", centred: the side where Windows may draw its caption text
        (left), macOS's traffic lights (left) and the caption buttons (right) stay clear. The beta.1 title was
        left-aligned and could overlap the system caption text. The title content is not hit-testable, so the whole bar
