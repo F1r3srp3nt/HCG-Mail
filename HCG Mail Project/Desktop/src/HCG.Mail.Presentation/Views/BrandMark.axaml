@@ -2,9 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:HCG.Mail.App"
              x:Class="HCG.Mail.App.Views.BrandMark">
-  <!-- The one HCG Mail wordmark of the main window: the official wordmark artwork (Brand.Wordmark, with its own
+  <!-- The HCG Mail brand mark (desktop sidebar, iOS mailboxes, Settings › About): the official wordmark artwork (Brand.Wordmark, with its own
        transparency) and, smaller, the endorsement line. It scales down as a whole (never up) when its column is narrower
-       than its natural size, so it keeps its proportions and is never clipped at any sidebar width or display scaling.
+       than its natural size, so it keeps its proportions and is never clipped at any sidebar width, display scaling or text size.
        The lettering is an image: its accessible name and tooltip are "HCG Mail". -->
   <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
     <StackPanel x:Name="Mark" Width="208" Spacing="2">

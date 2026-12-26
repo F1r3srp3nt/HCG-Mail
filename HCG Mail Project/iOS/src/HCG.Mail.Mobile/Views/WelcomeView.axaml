@@ -1,23 +1,30 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:HCG.Mail.Mobile.ViewModels"
+             xmlns:app="using:HCG.Mail.App"
              xmlns:controls="using:HCG.Mail.App.Controls"
              x:Class="HCG.Mail.Mobile.Views.WelcomeView"
              x:DataType="vm:MobileShellViewModel">
   <ScrollViewer HorizontalScrollBarVisibility="Disabled" Background="{DynamicResource Hcg.Bg.App}">
     <StackPanel MaxWidth="520" Margin="24,40,24,24" Spacing="16" VerticalAlignment="Center">
-      <StackPanel Orientation="Horizontal" Spacing="10">
-        <Border Background="{DynamicResource Hcg.Brush.LogoBacking}" CornerRadius="7" Padding="{DynamicResource Hcg.LogoPadding}" VerticalAlignment="Center">
-          <Image Source="avares://HCG.Mail.Mobile/Assets/hcg-logo.png" Height="{DynamicResource Hcg.LogoHeight}" Stretch="Uniform"
-                 RenderOptions.BitmapInterpolationMode="HighQuality" AutomationProperties.Name="Hakmi Capital Group" />
-        </Border>
-        <StackPanel VerticalAlignment="Center" Spacing="1">
-          <TextBlock Classes="wordmark" Text="HCG MAIL" FontSize="18" />
-          <TextBlock Text="HAKMI CAPITAL GROUP" FontSize="9.5" LetterSpacing="1.6" FontWeight="SemiBold" Foreground="{DynamicResource Hcg.Text.Tertiary}" />
-        </StackPanel>
+      <!-- Heading: "Welcome to" and the official HCG Mail wordmark, like the desktop welcome card, so "HCG Mail" is not
+           written twice. VoiceOver reads one heading, "Welcome to HCG Mail"; its two parts are hidden from it. On an iPhone
+           the wordmark wraps below the text; at large text sizes it shrinks in proportion instead of being cut off.
+           Left margin -8 = the image's transparent glow margin (Brand.WordmarkLetterInset): the H lines up with the text. -->
+      <StackPanel Spacing="4">
+        <WrapPanel x:Name="WelcomeHeading" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6"
+                   AutomationProperties.Name="{x:Static app:Brand.WelcomeHeading}"
+                   AutomationProperties.HeadingLevel="1" AutomationProperties.AccessibilityView="Content">
+          <TextBlock x:Name="WelcomePrefix" Classes="largeTitle" Text="{x:Static app:Brand.WelcomePrefix}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     AutomationProperties.AccessibilityView="Raw" />
+          <Image x:Name="WelcomeWordmark" Source="{x:Static app:Brand.Wordmark}" MaxHeight="54" Stretch="Uniform" Margin="-8,0,0,0"
+                 VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality"
+                 AutomationProperties.AccessibilityView="Raw" />
+        </WrapPanel>
+        <TextBlock x:Name="WelcomeEndorsement" Text="{x:Static app:Brand.Endorsement}" TextWrapping="Wrap" FontFamily="{StaticResource Hcg.Font.Brand}"
+                   FontSize="13" LetterSpacing="0.4" Foreground="{DynamicResource Hcg.Text.Tertiary}" />
       </StackPanel>
       <Rectangle Height="1" Fill="{DynamicResource Hcg.Brush.AccentLine}" />
-      <TextBlock Classes="largeTitle" Text="Welcome to HCG Mail" TextWrapping="Wrap" />
       <TextBlock Classes="body" Foreground="{DynamicResource Hcg.Text.Secondary}"
                  Text="Connect your existing email account with IMAP and SMTP — for example domain email such as Domene.no. No HCG account is required." />
       <Grid ColumnDefinitions="Auto,*">

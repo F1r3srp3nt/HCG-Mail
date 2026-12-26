@@ -20,6 +20,10 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The official HCG Mail wordmark (Brand.cs): one copy, used by the desktop and iOS apps. -->
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="HCGMail" />
     <InternalsVisibleTo Include="HCG.Mail.App.Tests" />
     <InternalsVisibleTo Include="HCG.Mail.Mobile" />
