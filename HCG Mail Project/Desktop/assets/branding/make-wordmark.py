@@ -7,7 +7,7 @@ Input:  hcg-mail-wordmark-source.webp   the official wordmark as supplied (2000 
                                         the blue light as partial transparency). Never edited.
 Output: hcg-mail-wordmark.png           master: the source cropped to every pixel with alpha > 2 plus a 12 px margin.
                                         Pixels and transparency are the source's own; nothing is scaled or recoloured.
-        ../../src/HCG.Mail.App/Assets/Branding/hcg-mail-wordmark.png
+        ../../src/HCG.Mail.Presentation/Assets/Branding/hcg-mail-wordmark.png
                                         in-app copy: the master scaled uniformly (Lanczos) to 960 px wide, about 4.6 x
                                         its display width in the sidebar (208 px) for sharp rendering up to 200 % and beyond.
 The aspect ratio is printed and checked: master and in-app copy must agree within half a pixel.
@@ -28,7 +28,7 @@ master.save(os.path.join(here, "hcg-mail-wordmark.png"), optimize=True)
 width = 960
 height = round(master.height * width / master.width)
 app = master.resize((width, height), Image.LANCZOS)
-app.save(os.path.join(here, "..", "..", "src", "HCG.Mail.App", "Assets", "Branding", "hcg-mail-wordmark.png"), optimize=True)
+app.save(os.path.join(here, "..", "..", "src", "HCG.Mail.Presentation", "Assets", "Branding", "hcg-mail-wordmark.png"), optimize=True)
 
 ratio_master, ratio_app = master.width / master.height, width / height
 assert abs(master.height * width / master.width - height) <= 0.5, "aspect ratio changed"

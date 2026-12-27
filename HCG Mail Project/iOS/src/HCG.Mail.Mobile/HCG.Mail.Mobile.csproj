@@ -26,10 +26,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The official HCG logo, shared with the desktop app (one copy in the repository). -->
-    <AvaloniaResource Include="$(HcgSharedSource)HCG.Mail.App/Assets/Branding/hcg-logo.png" Link="Assets/hcg-logo.png" />
-  </ItemGroup>
-  <ItemGroup>
     <InternalsVisibleTo Include="HCG.Mail.Mobile.Tests" />
     <InternalsVisibleTo Include="HCGMail.iOS" />
   </ItemGroup>

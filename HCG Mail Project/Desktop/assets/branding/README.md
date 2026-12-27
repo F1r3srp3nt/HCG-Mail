@@ -53,11 +53,11 @@ the founder on 2026-12-01 as a transparent WebP. It is used as one image, never 
 |---|---|
 | `assets/branding/hcg-mail-wordmark-source.webp` | Original artwork as supplied (2000 × 667, RGBA: letters nearly opaque, the light as partial transparency) |
 | `assets/branding/hcg-mail-wordmark.png` | Master: the source cropped to its visible extent plus 12 px (1898 × 489, ratio 3.88); pixels and transparency unchanged |
-| `src/HCG.Mail.App/Assets/Branding/hcg-mail-wordmark.png` | In-app copy, 960 × 247: the master scaled uniformly, about 4.6 × its 208 px sidebar width |
+| `src/HCG.Mail.Presentation/Assets/Branding/hcg-mail-wordmark.png` | The one in-app copy, shared by desktop and iOS, 960 × 247: the master scaled uniformly, about 4.6 × its 208 px sidebar width |
 | `assets/branding/make-wordmark.py` | Makes both from the source and checks the ratio (Pillow, numpy) |
 
 Where it is used (desktop):
-* **Sidebar brand mark** (`Views/BrandMark.axaml`): the wordmark, and under it, smaller, "a Hakmi Capital Group Product"
+* **Sidebar brand mark** (`HCG.Mail.Presentation/Views/BrandMark.axaml`): the wordmark, and under it, smaller, "a Hakmi Capital Group Product"
   in the brand typeface, starting under the H. The pair scales down as a whole when the sidebar is narrow, so it is
   never clipped. Accessible name and tooltip of the image: "HCG Mail". It is the only wordmark in the window.
 * **Title bar** (`Views/MainWindow.axaml`): the application icon (16–18 px) and the product name "HCG Mail" as live
@@ -68,8 +68,16 @@ Where it is used (desktop):
   one heading, "Welcome to HCG Mail". The generic HCG logo is no longer shown in the main window.
 * **Settings › About** shows the same brand mark.
 
+Where it is used (iPhone and iPad, `iOS/src/HCG.Mail.Mobile/Views`):
+* **Welcome** (`WelcomeView.axaml`): "Welcome to" and the wordmark (up to 54 pt high) with the endorsement line below. It
+  wraps below the text on an iPhone and is one line on an iPad. VoiceOver reads one heading, "Welcome to HCG Mail".
+* **Mailboxes** (`MailboxesView.axaml`, the iPad sidebar) and **Settings › About** (`SettingsView.axaml`): the same
+  `BrandMark` control as the desktop sidebar.
+* The Home Screen name and icon, the plain launch screen and the start-up failure page (which must not depend on any
+  asset) are unchanged.
+
 Everything brand-related is defined once: names, endorsement, accessible text and asset paths in
-`src/HCG.Mail.App/Brand.cs`; the brand typeface in the `Hcg.Font.Brand` resource
+`src/HCG.Mail.Presentation/Brand.cs`; the brand typeface in the `Hcg.Font.Brand` resource
 (`src/HCG.Mail.Presentation/Themes/Palette.axaml`). Inter is used until HCG's licensed custom font is added there.
 
 | Still wanted (optional) | Format | Notes |
